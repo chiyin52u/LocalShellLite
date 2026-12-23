@@ -1,0 +1,9 @@
+---
+description: Windows 应用图标必须用高清源图生成多尺寸 ICO
+globs: src-tauri/icons/**,src-tauri/tauri.conf.json,src-tauri/build.rs
+alwaysApply: false
+---
+
+# 应用图标
+
+从 `doc/LOGO.png` 生成图标。`src-tauri/icons/icon.ico` 必须包含 16、24、32、48、64 和 256 像素图层。更换图标后重新编译 Windows 资源，再打包安装程序。
