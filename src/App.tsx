@@ -28,6 +28,7 @@ import OsLogo, { type SystemInfo } from "./OsLogo";
 import SftpView from "./SftpView";
 import TerminalView, { type TerminalActions } from "./TerminalView";
 import { decodeBase64, type TerminalTab } from "./terminal";
+import licenseText from "../LICENSE?raw";
 import type {
   Group,
   Host,
@@ -74,6 +75,7 @@ export default function App() {
   const [system, setSystem] = useState<SystemInfo | null>(null);
   const [latency, setLatency] = useState<number | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const [showLicense, setShowLicense] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const writers = useRef(new Map<number, (data: Uint8Array) => void>());
   const pending = useRef(new Map<number, Uint8Array[]>());
@@ -714,6 +716,9 @@ export default function App() {
           <i className={`status-dot ${data.connections.length ? "" : "off"}`} />
           {data.connections.length}
         </span>
+        <button className="license-link" type="button" onClick={() => setShowLicense(true)}>
+          MIT 许可证
+        </button>
       </footer>
 
       {editor && (
@@ -768,6 +773,26 @@ export default function App() {
                   信任并保存
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showLicense && (
+        <div
+          className="modalback"
+          onClick={() => setShowLicense(false)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setShowLicense(false);
+          }}
+        >
+          <div className="modal license-modal" onClick={(event) => event.stopPropagation()}>
+            <h3>MIT 许可证</h3>
+            <pre className="license-text">{licenseText}</pre>
+            <div className="modal-actions">
+              <button className="btn" type="button" onClick={() => setShowLicense(false)}>
+                关闭
+              </button>
             </div>
           </div>
         </div>

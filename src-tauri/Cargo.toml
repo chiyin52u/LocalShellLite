@@ -2,6 +2,7 @@
 name = "localshell-lite"
 version = "0.1.0"
 description = "Lightweight SSH client"
+license = "MIT"
 edition = "2021"
 rust-version = "1.92"
 

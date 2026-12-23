@@ -2,6 +2,8 @@
 
 Windows 桌面端轻量 Linux SSH + SFTP 客户端。界面用 React + TypeScript，桌面壳用 Tauri 2，SSH 用 `russh`。
 
+本项目使用 [MIT 许可证](LICENSE)。
+
 在项目根目录 `D:\rust-code\LocalShellLite` 的 PowerShell 中执行下面的命令。
 
 ## 准备
@@ -93,3 +95,7 @@ src-tauri\target\release\bundle\nsis\LocalShell Lite_0.1.0_x64-setup.exe
 - `src-tauri\target/`：编译缓存，体积会比较大，可以删除，下次编译会重新生成
 
 用户数据保存在 `%APPDATA%\com.localshell.lite\localshell.db`。密码和私钥口令用当前 Windows 用户的 DPAPI 保护。
+
+## 许可证
+
+LocalShell Lite 以 MIT 许可证发布，全文见仓库根目录的 [LICENSE](LICENSE)。安装后可在程序底部打开“MIT 许可证”查看同一份文本。

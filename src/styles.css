@@ -487,6 +487,24 @@ input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
   font-size: 10px;
 }
 .bottom .right { margin-left: auto; }
+.license-link {
+  margin-left: auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #9eb0c7;
+  font-size: 10px;
+}
+.license-link:hover { color: #d7e6f8; }
+.license-modal { width: min(640px, calc(100vw - 48px)); }
+.license-text {
+  margin: 0;
+  max-height: min(52vh, 420px);
+  overflow: auto;
+  white-space: pre-wrap;
+  color: #d5e2f2;
+  font: 12px/1.55 Consolas, "Cascadia Code", monospace;
+}
 
 .modalback {
   position: fixed;
