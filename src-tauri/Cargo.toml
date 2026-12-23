@@ -1,0 +1,45 @@
+[package]
+name = "localshell-lite"
+version = "0.1.0"
+description = "Lightweight SSH client"
+edition = "2021"
+rust-version = "1.92"
+
+[lib]
+name = "localshell_lite_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.23"
+russh-sftp = "4.0.0"
+rusqlite = { version = "0.44", features = ["bundled"] }
+russh = { version = "0.66.2", default-features = false, features = [
+  "ring",
+  "flate2",
+  "cipher-aes-cbc",
+  "cipher-aes-ctr",
+  "cipher-aes-gcm",
+  "kex-dh",
+  "kex-ecdh",
+  "kex-mlkem",
+  "kex-mlkem-nistp",
+  "sntrup",
+  "key-ecdsa",
+  "key-rsa",
+  "key-encryption",
+  "hash-sha1",
+] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Security_Cryptography",
+  "Win32_UI_Controls_Dialogs",
+] }
