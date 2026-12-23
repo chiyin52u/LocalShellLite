@@ -1,0 +1,9 @@
+---
+description: 本项目以 MIT 许可证开源，许可证文本必须保留
+globs: LICENSE,README.md,package.json,src-tauri/Cargo.toml,src-tauri/tauri.conf.json
+alwaysApply: false
+---
+
+# 许可证
+
+LocalShell Lite 使用 MIT 许可证。仓库根目录必须保留 `LICENSE`，桌面程序底部提供查看入口。
