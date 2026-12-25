@@ -1,3 +1,4 @@
+mod archive;
 mod dialog;
 mod metrics;
 mod secrets;
@@ -516,6 +517,39 @@ async fn sftp_remove(state: State<'_, AppState>, host_id: i64, path: String) -> 
 }
 
 #[tauri::command]
+async fn sftp_compress(
+    state: State<'_, AppState>,
+    host_id: i64,
+    path: String,
+    archive_name: String,
+    overwrite: bool,
+) -> Result<archive::ArchiveReady, String> {
+    let session = ensure_sftp(&state, host_id).await?;
+    let handle = session_handle(&state, host_id).await?;
+    let handle = handle.lock().await;
+    if handle.is_closed() {
+        return Err("连接已中断".into());
+    }
+    archive::compress(&handle, &session, &path, &archive_name, overwrite).await
+}
+
+#[tauri::command]
+async fn sftp_extract(
+    state: State<'_, AppState>,
+    host_id: i64,
+    path: String,
+    overwrite: bool,
+) -> Result<archive::ArchiveReady, String> {
+    let session = ensure_sftp(&state, host_id).await?;
+    let handle = session_handle(&state, host_id).await?;
+    let handle = handle.lock().await;
+    if handle.is_closed() {
+        return Err("连接已中断".into());
+    }
+    archive::extract(&handle, &session, &path, overwrite).await
+}
+
+#[tauri::command]
 async fn pick_upload_files() -> Result<Option<Vec<String>>, String> {
     dialog::pick_open_files().await
 }
@@ -933,6 +967,8 @@ pub fn run() {
             sftp_mkdir,
             sftp_rename,
             sftp_remove,
+            sftp_compress,
+            sftp_extract,
             pick_upload_files,
             pick_private_key,
             pick_download_path,

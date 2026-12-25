@@ -29,6 +29,13 @@ const TerminalView = forwardRef<TerminalActions, Props>(function TerminalView(
   const writerRef = useRef(writer);
   writerRef.current = writer;
 
+  const restoreFocus = () => {
+    const term = termRef.current;
+    if (!term) return;
+    term.clearSelection();
+    term.focus();
+  };
+
   const actions = (): TerminalActions => ({
     copy: () => {
       const selected = termRef.current?.getSelection();
@@ -37,7 +44,9 @@ const TerminalView = forwardRef<TerminalActions, Props>(function TerminalView(
     paste: () => {
       navigator.clipboard.readText().then((text) => {
         if (text) terminalInput(terminalId, text).catch(() => undefined);
-      }).catch(() => undefined);
+      }).catch(() => undefined).finally(() => {
+        window.setTimeout(restoreFocus, 0);
+      });
     },
     selectAll: () => termRef.current?.selectAll(),
   });
@@ -76,21 +85,40 @@ const TerminalView = forwardRef<TerminalActions, Props>(function TerminalView(
     observer.observe(host);
     resize();
 
+    let ignoreNativePaste = false;
     const onKey = (event: KeyboardEvent) => {
       if (!event.ctrlKey || !event.shiftKey) return true;
-      if (event.key === "C" || event.key === "c") {
-        actions().copy();
-        return false;
+      const key = event.key.toLowerCase();
+      if (key !== "c" && key !== "v") return true;
+      if (event.type === "keydown" && !event.repeat) {
+        if (key === "c") actions().copy();
+        else {
+          ignoreNativePaste = true;
+          actions().paste();
+          window.setTimeout(() => {
+            ignoreNativePaste = false;
+          }, 300);
+        }
       }
-      if (event.key === "V" || event.key === "v") {
-        actions().paste();
-        return false;
-      }
-      return true;
+      return false;
     };
     term.attachCustomKeyEventHandler(onKey);
+    const onPaste = (event: ClipboardEvent) => {
+      if (ignoreNativePaste) {
+        ignoreNativePaste = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      window.setTimeout(() => {
+        if (termRef.current !== term) return;
+        term.clearSelection();
+        term.focus();
+      }, 0);
+    };
+    host.addEventListener("paste", onPaste, true);
 
     return () => {
+      host.removeEventListener("paste", onPaste, true);
       observer.disconnect();
       input.dispose();
       term.dispose();

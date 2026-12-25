@@ -429,7 +429,7 @@ async fn wait_subsystem(channel: &mut russh::Channel<russh::client::Msg>) -> Res
     }
 }
 
-fn clean_name(name: &str) -> Result<String, String> {
+pub(crate) fn clean_name(name: &str) -> Result<String, String> {
     let name = name.trim();
     if name.is_empty() || name == "." || name == ".." {
         return Err("名称无效".into());

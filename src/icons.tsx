@@ -85,6 +85,20 @@ export const Icon = {
       <path d="M5 4h14" />
     </Svg>
   ),
+  archive: () => (
+    <Svg>
+      <path d="M5 8h14v11H5z" />
+      <path d="M5 8l2-3h10l2 3" />
+      <path d="M10 12h4" />
+    </Svg>
+  ),
+  extract: () => (
+    <Svg>
+      <path d="M5 8h14v11H5z" />
+      <path d="M12 11v6" />
+      <path d="M9 14l3 3 3-3" />
+    </Svg>
+  ),
   edit: () => (
     <Svg>
       <path d="M4 20h4l10-10-4-4L4 16z" />
