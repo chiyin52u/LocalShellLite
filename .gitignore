@@ -1,5 +1,8 @@
 node_modules/
 dist/
+unsigned-installer/
+signed-installer/
+verified-installer/
 src-tauri/target/
 src-tauri/gen/
 *.db

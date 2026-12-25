@@ -1,0 +1,12 @@
+---
+description: Windows 正式安装包必须经 GitHub Actions 构建和 SignPath 签名后再发布
+globs: .github/workflows/**,.github/scripts/**,.signpath/**,docs/windows-signing.md
+alwaysApply: false
+---
+
+# Windows 签名发布
+
+- 正式 Windows 安装包只通过 `.github/workflows/windows-release.yml` 构建、签名和发布。
+- SignPath API Token 只放在 GitHub Secret `SIGNPATH_API_TOKEN`，Organization ID、项目 slug、签名策略和 Artifact Configuration 只放在 GitHub Variables。
+- 正式发布必须使用正式签名策略和 GitHub Trusted Build System，并保留 SignPath 人工审批。
+- Authenticode 验证失败时立即停止发布。未签名安装包不得作为正式 Release 下载文件。

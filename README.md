@@ -85,7 +85,7 @@ cargo run --example live_key
 ### NSIS 安装包
 
 ```powershell
-npm run tauri build --bundles nsis
+npx tauri build --bundles nsis
 ```
 
 安装包输出位置：
@@ -93,6 +93,19 @@ npm run tauri build --bundles nsis
 ```
 src-tauri\target\release\bundle\nsis\LocalShell Lite_0.1.0_x64-setup.exe
 ```
+
+正式 Windows 安装包通过 Git Tag 触发 GitHub Actions 构建，再经 SignPath Foundation 签名后发布到 GitHub Releases。配置步骤见 [docs/windows-signing.md](docs/windows-signing.md)。
+
+## Code signing policy
+
+Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+
+- Committers and reviewers: [chiyin52u](https://github.com/chiyin52u)
+- Approvers: [chiyin52u](https://github.com/chiyin52u)
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+Windows 安装包的构建、签名和验证说明见 [docs/windows-signing.md](docs/windows-signing.md)。
 
 ## 目录结构
 
