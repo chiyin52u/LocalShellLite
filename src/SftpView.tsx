@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   pickDownloadPath,
   pickUploadFiles,
+  sftpCompress,
   sftpCreateFile,
+  sftpExtract,
   sftpList,
   sftpMkdir,
   sftpReadText,
@@ -31,7 +33,7 @@ export default function SftpView({
   const [history, setHistory] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [prompt, setPrompt] = useState<{ kind: "mkdir" | "rename" | "file"; value: string } | null>(null);
+  const [prompt, setPrompt] = useState<{ kind: "mkdir" | "rename" | "file" | "compress"; value: string; path?: string } | null>(null);
   const [editor, setEditor] = useState<{ path: string; name: string; mode: "view" | "edit"; content: string } | null>(null);
 
   async function load(path?: string, push = false) {
@@ -158,13 +160,63 @@ export default function SftpView({
     try {
       if (prompt.kind === "mkdir") await sftpMkdir(hostId, listing.path, value);
       else if (prompt.kind === "file") await sftpCreateFile(hostId, listing.path, value);
-      else if (current) await sftpRename(hostId, current.path, value);
+      else if (prompt.kind === "compress" && prompt.path) {
+        let overwrite = false;
+        for (;;) {
+          const result = await sftpCompress(hostId, prompt.path, value, overwrite);
+          if (!result.exists) break;
+          if (!(await askConfirm(`${result.name} 已存在，是否覆盖？`, { title: "覆盖压缩包", confirmLabel: "覆盖" }))) {
+            setBusy(false);
+            return;
+          }
+          overwrite = true;
+        }
+      } else if (current) await sftpRename(hostId, current.path, value);
       setPrompt(null);
       await load(listing.path);
     } catch (err) {
       onError(String(err));
       setBusy(false);
     }
+  }
+
+  function startCompress(entry: RemoteEntry) {
+    setPrompt({ kind: "compress", value: `${entry.name}.tar.gz`, path: entry.path });
+  }
+
+  async function extractArchive(entry: RemoteEntry) {
+    if (!listing) return;
+    if (!(await askConfirm(`解压 ${entry.name}？如果同名文件或文件夹已存在，会改用带 -extracted 的名称。`, { title: "解压", confirmLabel: "解压" }))) {
+      return;
+    }
+    setBusy(true);
+    onError("");
+    try {
+      let overwrite = false;
+      for (;;) {
+        const result = await sftpExtract(hostId, entry.path, overwrite);
+        if (!result.exists) break;
+        if (!(await askConfirm(`${result.name} 已存在，是否覆盖？`, { title: "覆盖解压结果", confirmLabel: "覆盖" }))) {
+          setBusy(false);
+          return;
+        }
+        overwrite = true;
+      }
+      await load(listing.path);
+    } catch (err) {
+      onError(String(err));
+      setBusy(false);
+    }
+  }
+
+  function archiveItems(entry: RemoteEntry): MenuItem[] {
+    const items: MenuItem[] = [
+      { label: "压缩", run: () => startCompress(entry) },
+    ];
+    if (isArchiveName(entry.name)) {
+      items.push({ label: "解压", run: () => extractArchive(entry).catch((err) => onError(String(err))) });
+    }
+    return items;
   }
 
   function removeCurrent() {
@@ -208,6 +260,17 @@ export default function SftpView({
         </button>
         <button className="iconbtn danger" title="删除" disabled={busy || !current} onClick={removeCurrent}>
           <Icon.trash />
+        </button>
+        <button className="iconbtn" title="压缩" disabled={busy || !current} onClick={() => current && startCompress(current)}>
+          <Icon.archive />
+        </button>
+        <button
+          className="iconbtn"
+          title="解压"
+          disabled={busy || !current || !isArchiveName(current.name)}
+          onClick={() => current && extractArchive(current).catch((err) => onError(String(err)))}
+        >
+          <Icon.extract />
         </button>
         <button
           className="iconbtn"
@@ -263,6 +326,7 @@ export default function SftpView({
                           { label: "编辑", run: () => openEditor(entry, "edit") },
                           { label: "下载", run: () => download(entry).catch((err) => onError(String(err))) },
                         ]),
+                    ...archiveItems(entry),
                     { label: "重命名", run: () => setPrompt({ kind: "rename", value: entry.name }) },
                     {
                       label: "删除",
@@ -300,7 +364,7 @@ export default function SftpView({
       {prompt && (
         <div className="modalback" onClick={(event) => event.target === event.currentTarget && setPrompt(null)}>
           <div className="modal">
-            <h3>{prompt.kind === "mkdir" ? "新建文件夹" : prompt.kind === "file" ? "新建文件" : "重命名"}</h3>
+            <h3>{prompt.kind === "mkdir" ? "新建文件夹" : prompt.kind === "file" ? "新建文件" : prompt.kind === "compress" ? "压缩" : "重命名"}</h3>
             <div className="field">
               <label>名称</label>
               <input
@@ -340,6 +404,10 @@ export default function SftpView({
       )}
     </div>
   );
+}
+
+function isArchiveName(name: string) {
+  return /\.(tar\.gz|tar\.bz2|tar\.xz|tgz|tbz2|txz|tar|zip|gz)$/i.test(name);
 }
 
 function formatSize(size: number | null) {

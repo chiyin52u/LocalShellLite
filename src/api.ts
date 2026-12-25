@@ -90,6 +90,14 @@ export function sftpRemove(hostId: number, path: string) {
   return invoke<void>("sftp_remove", { hostId, path });
 }
 
+export function sftpCompress(hostId: number, path: string, archiveName: string, overwrite: boolean) {
+  return invoke<{ exists: boolean; name: string }>("sftp_compress", { hostId, path, archiveName, overwrite });
+}
+
+export function sftpExtract(hostId: number, path: string, overwrite: boolean) {
+  return invoke<{ exists: boolean; name: string }>("sftp_extract", { hostId, path, overwrite });
+}
+
 export function pickUploadFiles() {
   return invoke<string[] | null>("pick_upload_files");
 }
